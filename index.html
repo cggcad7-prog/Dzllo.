@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dzllo Key Store</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --panel: #111623;
+      --panel-2: #171e30;
+      --accent: #f59e0b;
+      --accent-2: #fbbf24;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+      --ok: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #151c2e 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* หน้าเปิดตัวกระจกแตก */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: #05070c;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      cursor: pointer;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #intro-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .crack-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .intro-card {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 28px 24px;
+      border-radius: 20px;
+      background: rgba(17, 22, 35, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+      max-width: 360px;
+      width: 90%;
+    }
+
+    .logo-badge {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent-2), #d97706);
+      color: #090c14;
+      font-weight: 900;
+      font-size: 32px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.35);
+    }
+
+    .intro-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .intro-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .intro-btn {
+      display: inline-block;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #090c14;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    /* ส่วนหัวและเมนู */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(7, 9, 15, 0.82);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .brand-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent-2), #d97706);
+      color: #090c14;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .btn:hover {
+      border-color: rgba(251, 191, 36, 0.5);
+      background: var(--panel-2);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #090c14;
+      border: none;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    /* เนื้อหาหลัก */
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .hero {
+      background: linear-gradient(145deg, rgba(23, 30, 48, 0.95), rgba(14, 19, 31, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      margin-bottom: 24px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-2);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .member-banner {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px dashed rgba(255, 255, 255, 0.15);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    /* 4 แพ็กเกจราคา */
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .plan-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .plan-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .plan-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-2);
+      margin-bottom: 4px;
+    }
+
+    .plan-price {
+      font-size: 26px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .plan-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* หน้าต่าง Modal (ซื้อคีย์ & สมัครสมาชิก) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 430px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .close-x {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .method-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--accent-2);
+      color: var(--accent-2);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0b0f19;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent-2);
+    }
+
+    .summary-box {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .key-result {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      display: none;
+    }
+
+    .key-result.show {
+      display: block;
+    }
+
+    .key-code {
+      font-family: monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: #86efac;
+      word-break: break-all;
+      margin: 8px 0;
+    }
+
+    .msg-error {
+      color: #fca5a5;
+      font-size: 13px;
+      margin-bottom: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- หน้าเปิดตัวกระจกแตก -->
+  <div id="intro-overlay" onclick="dismissIntro()">
+    <svg class="crack-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+      <polyline points="500,500 320,240 140,90" fill="none" stroke="#e2e8f0" stroke-width="2" />
+      <polyline points="500,500 740,210 910,70" fill="none" stroke="#e2e8f0" stroke-width="2" />
+      <polyline points="500,500 790,560 960,720" fill="none" stroke="#e2e8f0" stroke-width="2" />
+      <polyline points="500,500 540,810 620,970" fill="none" stroke="#e2e8f0" stroke-width="2" />
+      <polyline points="500,500 220,690 80,880" fill="none" stroke="#e2e8f0" stroke-width="2" />
+      <polygon points="500,500 320,240 460,340" fill="rgba(255,255,255,0.06)" />
+      <polygon points="500,500 740,210 610,360" fill="rgba(255,255,255,0.05)" />
+      <polygon points="500,500 790,560 660,640" fill="rgba(255,255,255,0.06)" />
+    </svg>
+
+    <div class="intro-card">
+      <div class="logo-badge">D</div>
+      <div class="intro-title">DZLLO KEY STORE</div>
+      <div class="intro-sub">แตะหน้าจอเพื่อเข้าสู่ระบบร้านคีย์ Dzllo</div>
+      <span class="intro-btn">เข้าสู่หน้าหลัก</span>
+    </div>
+  </div>
+
+  <!-- แถบด้านบน -->
+  <header>
+    <div class="brand">
+      <div class="brand-dot">D</div>
+      <span>Dzllo Key</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="open-auth-btn" onclick="openAuthModal()">สมัครสมาชิก (อีเมล)</button>
+    </div>
+  </header>
+
+  <!-- เนื้อหาหลัก -->
+  <main class="container">
+    <section class="hero">
+      <span class="hero-tag">DZLLO KEY SYSTEM</span>
+      <h1>เลือกราคาคีย์ Dzllo ที่ต้องการ</h1>
+      <p>รองรับการชำระเงินผ่าน TrueMoney และเบอร์โทรศัพท์ กรอกข้อมูลให้ครบเพื่อรับคีย์ใช้งานทันที</p>
+
+      <div class="member-banner" id="member-status">
+        <span>สถานะบัญชี: ยังไม่ได้สมัครสมาชิกด้วยอีเมล</span>
+        <button class="btn" onclick="openAuthModal()">สมัครสมาชิก</button>
+      </div>
+    </section>
+
+    <h2 class="section-title">แพ็กเกจคีย์ทั้งหมด (4 ราคา)</h2>
+
+    <!-- 4 ตัวเลือกราคา -->
+    <section class="plans-grid">
+      <div class="plan-card">
+        <div>
+          <div class="plan-name">แพ็กเกจทดลอง / รายวัน</div>
+          <div class="plan-price">10 บาท</div>
+          <div class="plan-desc">คีย์ใช้งานระยะสั้น เหมาะสำหรับทดสอบระบบและใช้งานทั่วไป</div>
+        </div>
+        <button class="btn btn-primary" onclick="openBuyModal('แพ็กเกจ 10 บาท', 10)">เลือกซื้อ (10 บาท)</button>
+      </div>
+
+      <div class="plan-card">
+        <div>
+          <div class="plan-name">แพ็กเกจรายสัปดาห์</div>
+          <div class="plan-price">35 บาท</div>
+          <div class="plan-desc">คีย์ใช้งานต่อเนื่อง 7 วัน คุ้มค่าสำหรับผู้เล่นประจำ</div>
+        </div>
+        <button class="btn btn-primary" onclick="openBuyModal('แพ็กเกจ 35 บาท', 35)">เลือกซื้อ (35 บาท)</button>
+      </div>
+
+      <div class="plan-card">
+        <div>
+          <div class="plan-name">แพ็กเกจรายเดือน</div>
+          <div class="plan-price">99 บาท</div>
+          <div class="plan-desc">คีย์ใช้งานระยะยาว 30 วัน สะดวกไม่ต้องต่ออายุบ่อย</div>
+        </div>
+        <button class="btn btn-primary" onclick="openBuyModal('แพ็กเกจ 99 บาท', 99)">เลือกซื้อ (99 บาท)</button>
+      </div>
+
+      <div class="plan-card">
+        <div>
+          <div class="plan-name">แพ็กเกจถาวร / VIP</div>
+          <div class="plan-price">259 บาท</div>
+          <div class="plan-desc">แพ็กเกจระดับสูงสุด ครบทุกสิทธิ์การใช้งานของระบบ</div>
+        </div>
+        <button class="btn btn-primary" onclick="openBuyModal('แพ็กเกจ 259 บาท', 259)">เลือกซื้อ (259 บาท)</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- หน้าต่าง UI ซื้อผ่าน TrueMoney หรือ เบอร์โทรศัพท์ -->
+  <div class="modal-backdrop" id="buy-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="buy-modal-title">ชำระเงินรับคีย์ Dzllo</div>
+        <button class="close-x" onclick="closeBuyModal()">&times;</button>
+      </div>
+
+      <div class="summary-box">
+        <span id="selected-plan-label">แพ็กเกจที่เลือก</span>
+        <strong id="selected-plan-price" style="color: var(--accent-2);">0 บาท</strong>
+      </div>
+
+      <div class="method-tabs">
+        <button type="button" class="tab-btn active" id="tab-tm" onclick="switchMethod('truemoney')">TrueMoney</button>
+        <button type="button" class="tab-btn" id="tab-ph" onclick="switchMethod('phone')">เบอร์โทรศัพท์</button>
+      </div>
+
+      <!-- ฟอร์ม TrueMoney -->
+      <div id="form-truemoney" class="field">
+        <label for="tm-input">เบอร์ TrueMoney Wallet หรือเลขอ้างอิง/ซอง</label>
+        <input type="text" id="tm-input" placeholder="เช่น 08x-xxx-xxxx หรือลิงก์/รหัสอ้างอิง" />
+      </div>
+
+      <!-- ฟอร์ม เบอร์โทรศัพท์ -->
+      <div id="form-phone" class="field" style="display: none;">
+        <label for="phone-input">หมายเลขโทรศัพท์ (10 หลัก)</label>
+        <input type="tel" id="phone-input" placeholder="เช่น 0812345678" maxlength="12" />
+      </div>
+
+      <div class="msg-error" id="buy-error"></div>
+
+      <button type="button" class="btn btn-primary" style="width: 100%; padding: 11px;" onclick="submitPurchase()">
+        ยืนยันการทำรายการ
+      </button>
+
+      <div class="key-result" id="key-result-box">
+        <div style="font-size: 13px; color: #bbf7d0; font-weight: 700;">สร้างคีย์สำเร็จแล้ว</div>
+        <div class="key-code" id="generated-key-text"></div>
+        <button type="button" class="btn" onclick="copyGeneratedKey()">คัดลอกคีย์</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- หน้าต่างสมัครสมาชิกด้วยอีเมล -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title">สมัครสมาชิกด้วยอีเมล</div>
+        <button class="close-x" onclick="closeAuthModal()">&times;</button>
+      </div>
+
+      <form onsubmit="submitRegister(event)">
+        <div class="field">
+          <label for="reg-email">อีเมล</label>
+          <input type="email" id="reg-email" placeholder="name@example.com" required />
+        </div>
+        <div class="field">
+          <label for="reg-pass">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</label>
+          <input type="password" id="reg-pass" placeholder="••••••••" minlength="6" required />
+        </div>
+        <div class="msg-error" id="auth-error"></div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px;">
+          ยืนยันสมัครสมาชิก
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let currentPlan = { name: "", price: 0 };
+    let currentMethod = "truemoney";
+    let memberEmail = "";
+
+    function dismissIntro() {
+      document.getElementById("intro-overlay").classList.add("hidden");
+    }
+
+    function openBuyModal(planName, price) {
+      currentPlan = { name: planName, price: price };
+      document.getElementById("selected-plan-label").textContent = planName;
+      document.getElementById("selected-plan-price").textContent = price + " บาท";
+      document.getElementById("buy-error").style.display = "none";
+      document.getElementById("key-result-box").classList.remove("show");
+      document.getElementById("tm-input").value = "";
+      document.getElementById("phone-input").value = "";
+      switchMethod("truemoney");
+      document.getElementById("buy-modal").classList.add("active");
+    }
+
+    function closeBuyModal() {
+      document.getElementById("buy-modal").classList.remove("active");
+    }
+
+    function switchMethod(method) {
+      currentMethod = method;
+      const isTM = method === "truemoney";
+      document.getElementById("tab-tm").classList.toggle("active", isTM);
+      document.getElementById("tab-ph").classList.toggle("active", !isTM);
+      document.getElementById("form-truemoney").style.display = isTM ? "block" : "none";
+      document.getElementById("form-phone").style.display = isTM ? "none" : "block";
+      document.getElementById("buy-error").style.display = "none";
+    }
+
+    function submitPurchase() {
+      const errEl = document.getElementById("buy-error");
+      const val = currentMethod === "truemoney"
+        ? document.getElementById("tm-input").value.trim()
+        : document.getElementById("phone-input").value.trim();
+
+      if (!val) {
+        errEl.textContent = currentMethod === "truemoney"
+          ? "กรุณากรอกข้อมูล TrueMoney ก่อนครับ"
+          : "กรุณากรอกหมายเลขโทรศัพท์ก่อนครับ";
+        errEl.style.display = "block";
+        return;
+      }
+
+      errEl.style.display = "none";
+      const randPart = Math.random().toString(36).substring(2, 8).toUpperCase();
+      const randPart2 = Math.random().toString(36).substring(2, 6).toUpperCase();
+      const generatedKey = `DZLLO-${currentPlan.price}-${randPart}-${randPart2}`;
+
+      document.getElementById("generated-key-text").textContent = generatedKey;
+      document.getElementById("key-result-box").classList.add("show");
+    }
+
+    function copyGeneratedKey() {
+      const text = document.getElementById("generated-key-text").textContent;
+      if (!text) return;
+      navigator.clipboard?.writeText(text).catch(() => {});
+      alert("คัดลอกคีย์แล้ว: " + text);
+    }
+
+    function openAuthModal() {
+      document.getElementById("auth-error").style.display = "none";
+      document.getElementById("auth-modal").classList.add("active");
+    }
+
+    function closeAuthModal() {
+      document.getElementById("auth-modal").classList.remove("active");
+    }
+
+    function submitRegister(e) {
+      e.preventDefault();
+      const email = document.getElementById("reg-email").value.trim();
+      const pass = document.getElementById("reg-pass").value;
+      const errEl = document.getElementById("auth-error");
+
+      if (!email || pass.length < 6) {
+        errEl.textContent = "กรอกอีเมลและรหัสผ่านอย่างน้อย 6 ตัวอักษรครับ";
+        errEl.style.display = "block";
+        return;
+      }
+
+      memberEmail = email;
+      document.getElementById("open-auth-btn").textContent = email;
+      document.getElementById("member-status").innerHTML = `
+        <span>เข้าสู่ระบบสมาชิกแล้ว: <strong style="color:#86efac;">${email}</strong></span>
+        <button class="btn" onclick="openAuthModal()">เปลี่ยนบัญชี</button>
+      `;
+      closeAuthModal();
+    }
+  </script>
+</body>
+        </html>
+    
